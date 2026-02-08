@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EISENHERZ IST DEIN VATER</title>
+
+<style>
+html, body {
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    background:black;
+    color:#ff0000;
+    font-family: monospace;
+    overflow:hidden;
+}
+
+#screen {
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+#box {
+    border:2px solid red;
+    padding:20px;
+    width:90%;
+    max-width:420px;
+    box-shadow:0 0 40px red;
+    background:black;
+    animation: shake 0.15s infinite;
+}
+
+@keyframes shake {
+    0% {transform:translate(0,0)}
+    25% {transform:translate(2px,-2px)}
+    50% {transform:translate(-2px,2px)}
+    75% {transform:translate(2px,2px)}
+    100% {transform:translate(0,0)}
+}
+
+h1 {font-size:20px; animation: blink 1s infinite;}
+@keyframes blink {50%{opacity:0.3}}
+
+.bar {
+    width:100%;
+    height:18px;
+    background:#222;
+    border:1px solid red;
+    margin-top:10px;
+}
+#progress {
+    height:100%;
+    width:0%;
+    background:red;
+}
+
+button {
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    background:red;
+    color:black;
+    font-size:16px;
+    border:none;
+    font-weight:bold;
+}
+
+#log {
+    font-size:12px;
+    margin-top:10px;
+    color:#ccc;
+}
+
+#matrix {
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    pointer-events:none;
+    opacity:0.15;
+}
+
+#lock {
+    position:fixed;
+    inset:0;
+    background:black;
+    color:red;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    animation: blink 0.7s infinite;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="screen">
+<div id="box">
+    <h1>⚠️ SYSTEMÜBERNAHME ⚠️</h1>
+    <p style="color:white;font-size:13px">
+        Verbindung zu externem Server wird hergestellt…
+    </p>
+
+    <button onclick="start()">WEITER</button>
+
+    <div class="bar"><div id="progress"></div></div>
+
+    <div id="log"></div>
+</div>
+</div>
+
+<div id="lock">GERÄT GESPERRT</div>
+
+<audio id="sound" loop>
+<source src="https://actions.google.com/sounds/v1/alarms/siren_whistle.ogg">
+</audio>
+
+<script>
+// Fake Daten
+const deviceNames = ["SM-G998B","iPhone13,3","Redmi Note 12","Pixel-7-Pro"];
+const logs = [
+ "IP: 185.73."+Math.floor(Math.random()*255)+"."+Math.floor(Math.random()*255),
+ "Standort: Deutschland · Brandenburg · Cottbus",
+ "Gerät: "+deviceNames[Math.floor(Math.random()*deviceNames.length)],
+ "Frontkamera: AKTIV",
+ "Datenpaket: WhatsApp",
+ "Datenpaket: Galerie",
+ "HEX-FEHLER: 0xA9F3C1",
+ "Extraktion läuft…"
+];
+
+function start(){
+ document.documentElement.requestFullscreen().catch(()=>{});
+ document.getElementById("sound").play();
+ navigator.vibrate && navigator.vibrate([400,200,400,200,800]);
+
+ let p=0,i=0;
+ const prog=document.getElementById("progress");
+ const log=document.getElementById("log");
+
+ const interval=setInterval(()=>{
+   p+=Math.random()*12;
+   prog.style.width=p+"%";
+   log.innerHTML+="<div>"+logs[i%logs.length]+"</div>";
+   i++;
+
+   if(p>100){
+     clearInterval(interval);
+     countdown();
+   }
+ },700);
+}
+
+function countdown(){
+ let t=3;
+ document.body.style.background="red";
+ const lock=document.getElementById("lock");
+ lock.style.display="flex";
+
+ const c=setInterval(()=>{
+   lock.innerText="GERÄT WIRD GESPERRT IN "+t;
+   t--;
+   if(t<0){
+     clearInterval(c);
+     setTimeout(()=>location.reload(),2000);
+   }
+ },1000);
+}
+
+// MATRIX
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+const cols=Array(Math.floor(canvas.width/15)).fill(0);
+
+setInterval(()=>{
+ ctx.fillStyle="rgba(0,0,0,0.1)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="red";
+ cols.forEach((y,i)=>{
+   const txt=Math.random()>0.5?"1":"0";
+   ctx.fillText(txt,i*15,y);
+   cols[i]=y>canvas.height?0:y+15;
+ });
+},50);
+</script>
+
+</body>
+</html>
+s
